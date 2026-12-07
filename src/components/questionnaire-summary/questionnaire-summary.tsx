@@ -28,6 +28,7 @@ export class QuestionnaireSummary {
     loading: false,
     message: '',
   };
+  @State() saving: boolean = false;
 
   /**
    * FHIR Patient-Resource
@@ -264,6 +265,10 @@ export class QuestionnaireSummary {
   @Event() finishQuestionnaire: EventEmitter;
   @Event() finishTask: EventEmitter;
   async completeQuestionnaireResponse() {
+    if (this.saving) {
+      return;
+    }
+    this.saving = true;
     if (this.questionnaireResponse) {
       this.spinner = { ...this.spinner, loading: true };
       this.spinner = { ...this.spinner, message: this.strings.summary.saveQuestionnaire };
@@ -413,7 +418,7 @@ export class QuestionnaireSummary {
               <button type="button" class="btn button btn-outline-primary btn-lg qr-button-outline-primary" onClick={() => this.returnToQuestionnaire()}>
                 {this.strings.back}
               </button>
-              <button type="button" class="btn button btn-primary btn-lg qr-button-primary" onClick={() => this.completeQuestionnaireResponse()}>
+              <button type="button" disabled={this.saving} class="btn button btn-primary btn-lg qr-button-primary" onClick={() => this.completeQuestionnaireResponse()}>
                 {this.strings.summary.saveQuestionnaire}
               </button>
             </div>
